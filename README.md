@@ -1,79 +1,65 @@
-# UVIMG NodeMaker — Blender Add-on
+# UVIMG NodeMaker
 
-Adds a new, connected **UV Map → Image Texture** node pair to every unique material assigned to the active mesh object.
+A small Blender add-on that adds a connected **UV Map → Image Texture** node pair to every unique material on the active mesh object.
 
-Tested with Blender 5.2 LTS. Target compatibility: Blender 3.6 LTS, 4.x and 5.2.
+Useful when you want the same image and UV setup across all materials at once — without touching anything already in your node trees.
 
-## Repo layout
-
-```
-uvimg_nodemaker/__init__.py   the add-on (single file, no dependencies)
-README.md                     this file
-```
+- Blender 3.6 LTS, 4.x, and 5.2 (tested on 5.2 LTS)
+- Single Python file, no dependencies
+- Never moves, reconnects, or deletes existing nodes or UV maps
 
 ## Install
 
-1. Download [`uvimg_nodemaker.zip`](https://github.com/Vespeuz/uvimg-nodemaker/releases/latest/download/uvimg_nodemaker.zip) from Releases — or zip the `uvimg_nodemaker` folder yourself.
-2. Open **Edit → Preferences → Add-ons**.
-3. Choose **Install from Disk...** and select `uvimg_nodemaker.zip`.
-4. Enable **UVIMG NodeMaker**.
+1. Download [`uvimg_nodemaker.zip`](https://github.com/Vespeuz/uvimg-nodemaker/releases/latest/download/uvimg_nodemaker.zip)
+2. In Blender, go to **Edit → Preferences → Add-ons → Install from Disk...**
+3. Select the zip, then enable **UVIMG NodeMaker**
+
+Or zip the `uvimg_nodemaker/` folder yourself and install that.
 
 ## Use
 
-1. Select a mesh object and switch to **Object Mode**.
-2. In the 3D Viewport, press **N**.
-3. Open the **Material Tools** tab.
-4. Configure the UV Map and Image sections.
-5. Click **Add Nodes to All Materials**.
-6. To remove the generated node pairs later, click **Delete Add-on Nodes**.
-7. To remove UV maps created by this version of the add-on, click **Delete Add-on UV Maps**.
+1. Select a mesh object in **Object Mode**
+2. Press **N** in the 3D Viewport, open the **Material Tools** tab
+3. Pick your UV Map and Image settings
+4. Click **Add Nodes to All Materials**
 
-## Settings
+Each material gets:
 
-### UV Map
+- one **UV Map** node
+- one **Image Texture** node, connected to the UV node
+- both placed to the left of your existing nodes and left selected
 
-- **Use Existing:** select a UV map from the active mesh.
-- **Create New:** enter a name and create one UV map used by all new UV Map nodes.
+The new Image Texture is intentionally **not** connected to your shader — wire it in only where you want it.
 
-### Image
+## Options
 
-- **Create New:** enter the image name, width, and height. One image is created and shared by all newly added Image Texture nodes.
-- **Use Existing:** select an image already loaded in Blender.
+| Section | Mode | What it does |
+|:--|:--|:--|
+| **UV Map** | Use Existing | Reuses a UV map already on the mesh |
+| | Create New | Creates one new UV map and uses it in every new UV Map node |
+| **Image** | Create New | Creates one blank image (name, width, height) shared by every new Image Texture node |
+| | Use Existing | Assigns an image already loaded in the blend file |
 
-## Safety behavior
+The chosen UV map is made active after the run.
 
-The add-on does not move, replace, reconnect, or delete existing nodes or links. Its only shader-tree changes are:
+## Removing
 
-1. Add one UV Map node.
-2. Add one Image Texture node.
-3. Connect the new UV output to the new Image Texture Vector input.
-4. Assign the configured image to the new Image Texture node.
+- **Delete Add-on Nodes** — removes only UV Map and Image Texture nodes created by this add-on. Your own nodes are untouched.
+- **Delete Add-on UV Maps** — removes only UV maps this add-on created, matched by exact recorded name (no prefix guessing). UV maps from versions before 1.2.1 are left alone. Images are kept.
 
-The new Image Texture is intentionally left disconnected from the existing shader.
+## Good to know
 
-After creation, all existing nodes are unselected and only the newly created UV Map and Image Texture nodes remain selected in each processed material.
+- Each material is processed once, even if it's used in several slots
+- Materials without nodes get node use enabled
+- Library-linked (read-only) materials are skipped
+- Clicking **Add Nodes to All Materials** again adds another pair; earlier ones are left as they are
+- Blender 5.2 quirk handled in 1.2.2: creating a UV layer can return `None` even on success, so the add-on finds the new layer and uses its real (possibly auto-suffixed) name
 
-## Delete functions
+## Repo
 
-**Delete Add-on Nodes** removes only UV Map and Image Texture nodes carrying the add-on's internal creation marker (`muvin_created`). Original nodes are never deleted or modified.
+```
+uvimg_nodemaker/__init__.py   the add-on
+README.md                     this file
+```
 
-**Delete Add-on UV Maps** strictly removes only UV maps whose exact names were recorded when UVIMG NodeMaker created them. It does not use prefixes, suffix patterns, or name guessing. Original and untracked UV maps are always preserved.
-
-For safety, UV maps created by versions older than 1.2.1 are treated as untracked and will not be automatically deleted. Images are also retained.
-
-## Notes
-
-- Every unique material assigned through the object's material slots is processed once.
-- If the same material is used in multiple slots, it receives only one new node pair per execution.
-- If a material does not yet use nodes, Blender node use is enabled so the requested nodes can be added.
-- Library-linked, read-only materials are skipped.
-- Running the add-on again adds another node pair without altering the previous one.
-- The configured UV map is made active after execution, whether it was newly created or selected from the existing UV maps.
-- Newly created UV maps are recorded on the mesh for strict, add-on-only deletion.
-- Existing, original, renamed, and otherwise untracked UV maps are never deleted.
-- Only the node pair from the latest execution is selected; existing nodes are unselected.
-- In Blender 5.2, the UV-layer creation API can return `None` even when the layer was created. Version 1.2.2 detects the created layer safely and uses its actual (possibly auto-suffixed) name.
-
-## Version
-
-**1.2.2**
+**Version:** 1.2.2
