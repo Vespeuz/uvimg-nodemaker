@@ -13,7 +13,7 @@ README.md                     this file
 
 ## Install
 
-1. Download `uvimg_nodemaker.zip` from [Releases](../../releases) — or zip the `uvimg_nodemaker` folder yourself.
+1. Download [`uvimg_nodemaker.zip`](https://github.com/Vespeuz/uvimg-nodemaker/releases/latest/download/uvimg_nodemaker.zip) from Releases — or zip the `uvimg_nodemaker` folder yourself.
 2. Open **Edit → Preferences → Add-ons**.
 3. Choose **Install from Disk...** and select `uvimg_nodemaker.zip`.
 4. Enable **UVIMG NodeMaker**.
